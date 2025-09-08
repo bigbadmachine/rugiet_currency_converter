@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Currency Converter</h1>
+            <p class="text-gray-600">Convert currencies with real-time exchange rates</p>
+        </header>
+
+        <div class="max-w-4xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                    <!-- Conversion Form -->
+                    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Currency Converter</h2>
+                        
+                        <form id="conversionForm" class="space-y-4">
+                            <div>
+                                <label for="amount" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Amount
+                                </label>
+                                <input
+                                    type="number"
+                                    id="amount"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="Enter amount"
+                                    min="0"
+                                    step="0.01"
+                                    required
+                                />
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="sourceCurrency" class="block text-sm font-medium text-gray-700 mb-2">
+                                        From Currency
+                                    </label>
+                                    <select
+                                        id="sourceCurrency"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    >
+                                        <option value="USD">USD - United States Dollar</option>
+                                        <option value="EUR">EUR - Euro</option>
+                                        <option value="GBP">GBP - British Pound</option>
+                                        <option value="JPY">JPY - Japanese Yen</option>
+                                        <option value="CAD">CAD - Canadian Dollar</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="targetCurrency" class="block text-sm font-medium text-gray-700 mb-2">
+                                        To Currency
+                                    </label>
+                                    <select
+                                        id="targetCurrency"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    >
+                                        <option value="EUR">EUR - Euro</option>
+                                        <option value="USD">USD - United States Dollar</option>
+                                        <option value="GBP">GBP - British Pound</option>
+                                        <option value="JPY">JPY - Japanese Yen</option>
+                                        <option value="CAD">CAD - Canadian Dollar</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="errorMessage" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md">
+                            </div>
+
+                            <button
+                                type="submit"
+                                id="convertBtn"
+                                class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200"
+                            >
+                                Convert Currency
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Conversion Result -->
+                    <div id="conversionResult" class="hidden bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-green-800 mb-4">Conversion Result</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Amount:</span>
+                                    <span class="font-medium" id="originalAmount"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Converted Amount:</span>
+                                    <span class="font-bold text-lg text-green-700" id="convertedAmount"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Exchange Rate:</span>
+                                    <span class="font-medium" id="exchangeRate"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Rate Updated:</span>
+                                    <span class="text-sm text-gray-500" id="rateUpdated"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <!-- Conversion History -->
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Conversions</h3>
+                        
+                        <div id="conversionHistory">
+                            <div class="text-center py-4">
+                                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                                <p class="mt-2 text-gray-600">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center mt-8 pt-8 border-t border-gray-300">
+            <p class="text-gray-600">
+                Built with Rails 7 API + HTML/JS | Exchange rates provided by{' '}
+                <a 
+                    href="https://frankfurter.dev" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    class="text-blue-600 hover:text-blue-800"
+                >
+                    Frankfurter API
+                </a>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api/v1';
+        
+        // Load conversion history on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadConversionHistory();
+        });
+
+        // Handle form submission
+        document.getElementById('conversionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const amount = document.getElementById('amount').value;
+            const sourceCurrency = document.getElementById('sourceCurrency').value;
+            const targetCurrency = document.getElementById('targetCurrency').value;
+            
+            if (!amount || parseFloat(amount) <= 0) {
+                showError('Please enter a valid amount');
+                return;
+            }
+
+            if (sourceCurrency === targetCurrency) {
+                showError('Source and target currencies must be different');
+                return;
+            }
+
+            const convertBtn = document.getElementById('convertBtn');
+            convertBtn.textContent = 'Converting...';
+            convertBtn.disabled = true;
+            hideError();
+
+            try {
+                const response = await axios.post(`${API_BASE_URL}/conversions`, {
+                    amount: parseFloat(amount),
+                    source_currency: sourceCurrency,
+                    target_currency: targetCurrency,
+                });
+
+                if (response.data.success) {
+                    showConversionResult(response.data.data);
+                    loadConversionHistory(); // Refresh history
+                } else {
+                    showError(response.data.error || 'Conversion failed');
+                }
+            } catch (error) {
+                showError(error.response?.data?.error || 'Failed to convert currency');
+            } finally {
+                convertBtn.textContent = 'Convert Currency';
+                convertBtn.disabled = false;
+            }
+        });
+
+        function showConversionResult(data) {
+            const { conversion, exchange_rate } = data;
+            
+            document.getElementById('originalAmount').textContent = 
+                `${conversion.amount} ${conversion.source_currency}`;
+            document.getElementById('convertedAmount').textContent = 
+                `${parseFloat(conversion.converted_amount).toFixed(2)} ${conversion.target_currency}`;
+            document.getElementById('exchangeRate').textContent = 
+                `1 ${conversion.source_currency} = ${exchange_rate.rate} ${conversion.target_currency}`;
+            document.getElementById('rateUpdated').textContent = 
+                new Date(exchange_rate.fetched_at).toLocaleString();
+            
+            document.getElementById('conversionResult').classList.remove('hidden');
+        }
+
+        async function loadConversionHistory() {
+            try {
+                const response = await axios.get(`${API_BASE_URL}/conversions`);
+                
+                if (response.data.success) {
+                    displayConversionHistory(response.data.data);
+                } else {
+                    document.getElementById('conversionHistory').innerHTML = 
+                        '<p class="text-red-600 text-center py-4">Failed to load conversion history</p>';
+                }
+            } catch (error) {
+                document.getElementById('conversionHistory').innerHTML = 
+                    '<p class="text-red-600 text-center py-4">Failed to load conversion history</p>';
+            }
+        }
+
+        function displayConversionHistory(conversions) {
+            const historyDiv = document.getElementById('conversionHistory');
+            
+            if (conversions.length === 0) {
+                historyDiv.innerHTML = '<p class="text-gray-600 text-center py-4">No conversions yet. Start by converting some currency!</p>';
+                return;
+            }
+
+            const historyHTML = conversions.map(conversion => `
+                <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition duration-200 mb-3">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <span class="font-medium text-gray-900">
+                                    ${conversion.amount} ${conversion.source_currency}
+                                </span>
+                                <span class="text-gray-500">→</span>
+                                <span class="font-bold text-blue-600">
+                                    ${parseFloat(conversion.converted_amount).toFixed(2)} ${conversion.target_currency}
+                                </span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                Rate: 1 ${conversion.source_currency} = ${conversion.exchange_rate} ${conversion.target_currency}
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500">
+                                ${new Date(conversion.created_at).toLocaleDateString()}
+                            </div>
+                            <div class="text-xs text-gray-400">
+                                ${new Date(conversion.created_at).toLocaleTimeString()}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-2">
+                        Rate updated: ${new Date(conversion.rate_fetched_at).toLocaleString()}
+                    </div>
+                </div>
+            `).join('');
+
+            historyDiv.innerHTML = historyHTML;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
