@@ -43,4 +43,3 @@ class ConversionService
     raise ArgumentError, "Source and target currencies cannot be the same" if source_currency == target_currency
   end
 end
-
