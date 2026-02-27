@@ -2,6 +2,11 @@
 
 A comprehensive currency conversion system built with Rails 7 API backend and React frontend, featuring real-time exchange rates from the Frankfurter API.
 
+## Author
+Scott Shervington
+Senior Software Developer
+sshervin@bellsouth.net
+
 ## Features
 
 ### Backend (Rails 7 API)
